@@ -1166,7 +1166,7 @@ impl Drop for CefStringMultimap {
     fn drop(&mut self) {
         unsafe {
             if let CefStringCollection::Free(Some(map)) = &mut self.0 {
-                cef_dll_sys::cef_string_multimap_clear(map.as_ptr());
+                cef_dll_sys::cef_string_multimap_free(map.as_ptr());
             }
         }
     }
@@ -1231,7 +1231,7 @@ impl IntoIterator for CefStringMultimap {
                     for i in 0..count {
                         let mut key = mem::zeroed();
                         if cef_dll_sys::cef_string_multimap_key(multimap, i, &mut key) != 0 {
-                            let key = CefString::from(ptr::from_ref(&key));
+                            let key = CefStringUtf16(CefStringData::Clear(Some(key)));
                             let key_string = key.to_string();
                             if visited.contains(&key_string) {
                                 continue;
@@ -1251,7 +1251,7 @@ impl IntoIterator for CefStringMultimap {
                                     &mut value,
                                 ) != 0
                                 {
-                                    values.push(CefString::from(ptr::from_ref(&value)).to_string());
+                                    values.push(CefStringUtf16(CefStringData::Clear(Some(value))).to_string());
                                 }
                             }
 
